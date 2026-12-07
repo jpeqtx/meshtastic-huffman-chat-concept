@@ -6,9 +6,9 @@ Meshtastic LoRaメッシュ上で、英語の自由文をHuffman符号化して�
 
 ## 仕様
 
-- [統合技術仕様書 v2.1.1](meshtastic_huffman_chat_ota_v2.1.md)
+- [統合技術仕様書 v2.1.2](meshtastic_huffman_chat_ota_v2.1.md)
   チャット、正準Huffman符号化、辞書生成、辞書Bundle、辞書OTA更新、互換運用までを含む現在の本体仕様。
-- [Integrated Specification v2.1.1 (English)](meshtastic_huffman_chat_ota_v2.1_en.md)
+- [Integrated Specification v2.1.2 (English)](meshtastic_huffman_chat_ota_v2.1_en.md)
   上記統合仕様書の英語版。
 - [先行改訂版 v1.3](LORA-HUFFMAN-SPEC-v1.3.md)
   OTAを含まないチャット圧縮仕様の改訂版。頻度の換算、符号長の調整、生成順序の定義は、この版で確定した方式を統合仕様へ引き継いでいる。

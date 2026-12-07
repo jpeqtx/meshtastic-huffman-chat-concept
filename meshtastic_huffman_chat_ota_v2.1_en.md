@@ -1,12 +1,12 @@
 # Meshtastic Huffman Chat & OTA Dictionary Update
 # Integrated Technical Specification
 
-*This document is the English translation of the Japanese original, `meshtastic_huffman_chat_ota_v2.1.md`. Document version 2.1.1, the same as the original.*
+*This document is the English translation of the Japanese original, `meshtastic_huffman_chat_ota_v2.1.md`. Document version 2.1.2, the same as the original.*
 
 | Item | Definition |
 |---|---|
 | Document title | Meshtastic Huffman Chat & OTA Dictionary Update Specification |
-| Document version | 2.1.1 |
+| Document version | 2.1.2 |
 | Target communication infrastructure | Meshtastic LoRa mesh |
 | Target functions | Text-compression chat, dictionary generation, dictionary distribution, dictionary update, compatibility management |
 | Character system | Fixed 65 symbols |
@@ -20,6 +20,13 @@
 | Status of this specification | Integrated normative specification |
 
 ## Revision History
+
+### 2.1.2
+
+This revision changes how the word "complete" is used. There is no change to the technical content.
+
+- Uses of "complete" and "completely" as metaphor or emphasis have been replaced by wording that states the criterion itself: for example, "matches completely" became "matches in every entry", an "exact match" is stated as string equality, and a "complete binary tree" is stated as a binary tree whose Kraft sum is 1.
+- The technical term "integrity", meaning detection of alteration of data, is kept as it is.
 
 ### 2.1.1
 
@@ -636,7 +643,7 @@ for i from 0 to len(symbols)-1:
     previous_length = length
 ```
 
-After all symbols have been processed, verify that the code length array corresponds to a complete binary tree.
+After all symbols have been processed, verify that the code length array corresponds to a binary tree whose Kraft sum is 1.
 
 ## 8.3 Kraft Sum
 
@@ -655,7 +662,7 @@ A code length table that does not satisfy this condition is rejected.
 - EOF is appended once at the end of the message.
 - The unused lower bits of the final byte are 0.
 - If the bitstream ends before EOF is reached, it is invalid.
-- Data in which an additional complete code exists after EOF is invalid.
+- Data in which a further bit sequence that reads as another code exists after EOF is invalid.
 - The remaining bits after EOF permit only 0 padding.
 - If an invalid code sequence is detected, the entire message is rejected.
 
@@ -1294,7 +1301,7 @@ Evaluation indicators:
 - The total number of bytes including the header
 - The proportion of messages that fit within 200 bytes
 - The average compression ratio per message
-- The success rate of complete decoding of character strings
+- Decoding match rate (the proportion of messages whose decoded result equals the normalized string)
 - Encoding and decoding times
 - The size of the dictionary Bundle
 - The OTA success rate
@@ -1436,7 +1443,7 @@ Implementation is performed in the following order.
 
 # 25. Acceptance Conditions
 
-The initial implementation is considered complete when all of the following are satisfied.
+The initial implementation is considered finished when all of the following are satisfied.
 
 1. The same Bundle is generated from the same corpus and settings.
 2. The canonical Huffman codes agree between the sending and receiving implementations.
