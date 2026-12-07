@@ -1,12 +1,12 @@
 # Meshtastic Huffman Chat & OTA Dictionary Update
 # Integrated Technical Specification
 
-*This document is the English translation of the Japanese original, `meshtastic_huffman_chat_ota_v2.1.md`. Document version 2.1.0, the same as the original.*
+*This document is the English translation of the Japanese original, `meshtastic_huffman_chat_ota_v2.1.md`. Document version 2.1.1, the same as the original.*
 
 | Item | Definition |
 |---|---|
 | Document title | Meshtastic Huffman Chat & OTA Dictionary Update Specification |
-| Document version | 2.1.0 |
+| Document version | 2.1.1 |
 | Target communication infrastructure | Meshtastic LoRa mesh |
 | Target functions | Text-compression chat, dictionary generation, dictionary distribution, dictionary update, compatibility management |
 | Character system | Fixed 65 symbols |
@@ -20,6 +20,15 @@
 | Status of this specification | Integrated normative specification |
 
 ## Revision History
+
+### 2.1.1
+
+This revision makes the definitions of terms strict and makes this specification self-contained. There is no change to the technical content.
+
+- The correspondence table for symbol IDs 37-63 is now written out in full, all 27 symbols, in Section 4.1 of this specification. Previously it only said "defined in the existing specification", so the symbol table could not be reproduced from this specification alone.
+- The term "the existing specification" has been abolished. References to preceding documents appear only in this revision history; all normative content is written in this specification itself. Any reference to another document gives that document's name and version.
+- A new Section 1.5 defines the terms used, fixing what the relative terms (such as old dictionary and new dictionary) refer to.
+- Finalizing the symbol table has been removed from the implementation order and from the items to be settled before implementation. The symbol table is finalized in this specification; what remains is only checking it against the implementation manifest.
 
 ### 2.1.0
 
@@ -95,6 +104,27 @@ The following are outside the scope of this specification.
 - **MAY**: An optional function.
 
 Numbers, byte orders, state transitions, verification orders, and rejection conditions stated in this specification must not be changed by an implementer's own interpretation.
+
+This specification must be self-contained. Reading only the latest version of this specification must be sufficient to grasp the whole of this project's specification. Normative content must not be delegated to a document outside this specification. References to preceding documents are limited to the revision history.
+
+## 1.5 Definitions of Terms
+
+| Term | Definition |
+|---|---|
+| This specification | This document. Its version is the document version in the table at the head |
+| Dictionary | The Huffman dictionary used to encode and decode chat |
+| Dictionary ID | The 8-byte value identifying a dictionary: the first 8 bytes of the Bundle's SHA-256, as defined in Section 9.2 |
+| Bundle | The dictionary data to be transferred, in the format of Section 9.1 |
+| Transfer ID | The 32-bit value identifying one dictionary distribution |
+| Coordinator | The node that starts a dictionary update and manages the distribution state |
+| Target | A node targeted by a dictionary update |
+| Staging | The temporary storage area for verifying a new dictionary |
+| Active dictionary | The dictionary selected for sending chat |
+| Installed dictionary | A dictionary that has been received and verified and can be used for decoding |
+| Old dictionary | A dictionary that was Active or Installed on that node before the update in question |
+| New dictionary | The dictionary being distributed by the update in question |
+
+The term "the existing specification" is not used in this specification. A reference to a specification or behavior on the Meshtastic side is written as "the Meshtastic specification" and is distinguished from this project's specification. Unconfirmed points of the Meshtastic specification that affect implementation of this specification are listed in Section 26.
 
 ---
 
@@ -185,10 +215,36 @@ This system handles 65 kinds of symbols.
 | 0–9 | Digits `0`–`9` |
 | 10–35 | Uppercase English letters `A`–`Z` |
 | 36 | Space ` ` |
-| 37–63 | The 27 punctuation marks and symbols defined in the existing specification |
+| 37 | `.` |
+| 38 | `,` |
+| 39 | `!` |
+| 40 | `?` |
+| 41 | `-` |
+| 42 | `+` |
+| 43 | `/` |
+| 44 | `=` |
+| 45 | `:` |
+| 46 | `;` |
+| 47 | `@` |
+| 48 | `(` |
+| 49 | `)` |
+| 50 | `&` |
+| 51 | `"` |
+| 52 | `'` |
+| 53 | `_` |
+| 54 | `*` |
+| 55 | `%` |
+| 56 | `<` |
+| 57 | `>` |
+| 58 | `[` |
+| 59 | `]` |
+| 60 | `{` |
+| 61 | `}` |
+| 62 | `~` |
+| 63 | `^` |
 | 64 | EOF |
 
-The concrete correspondence table for symbol IDs 37–63 must be stated in full, all 27 entries, in the implementation manifest. The dictionary generator and the communication application must not be implemented separately while the correspondence table is not finalized.
+The correspondence for symbol IDs 37-63 is defined by the table above in this specification. The symbol table in the implementation manifest must match the table above exactly. A manifest that does not match is treated as invalid.
 
 When the correspondence table is changed, update the Symbol Table Version.
 
@@ -541,7 +597,7 @@ The same codes can be reconstructed from the code lengths and the fixed symbol o
 
 This makes it possible, in OTA, to send the code length array of the 65 symbols and have the receiving side reconstruct the same code table.
 
-This method must not be mixed with the old method of generating codes directly from the left and right branches of the tree.
+This method must not be mixed with the Chat Codec Version 0x01 method (generating codes directly from the left and right branches of the Huffman tree).
 
 ## 8.2 Assignment of Canonical Codes
 
@@ -930,7 +986,7 @@ Verification is performed in the following order.
 11. Persistence of the received state
 12. State notification by DICT_STATUS
 
-Re-reception of the same Chunk index is accepted as a duplicate only if it matches the existing data exactly.
+Re-reception of the same Chunk index is accepted as a duplicate only if it matches exactly the data already stored in Staging.
 
 If the data differs at the same index, the transfer is put into an error state. The Active dictionary is not changed.
 
@@ -1315,7 +1371,7 @@ Implementation is performed in the following order.
 
 ## Phase 1: Specification Fixing
 
-- Finalize the concrete correspondence table for symbol IDs 37–63.
+- Confirm that the symbol table in the implementation manifest matches the correspondence table in Section 4.1 exactly.
 - Finalize the corpus preprocessing rules.
 - Turn the canonical Huffman code generation rules into test vectors.
 - Finalize Chat Codec Version 0x02.
@@ -1407,7 +1463,7 @@ The initial implementation is considered complete when all of the following are 
 
 To make this specification a final version that can be implemented, the following are finalized on the basis of actual data, actual devices, and the libraries adopted.
 
-1. The concrete 27 symbols for symbol IDs 37–63.
+1. The result of confirming that the symbol table in the implementation manifest matches the correspondence table in Section 4.1 exactly.
 2. Support for port number 256 in the Meshtastic firmware and API to be used.
 3. The actual acquisition source, license, version, and SHA-256 of each corpus.
 4. The transmission API used on the actual device and the application payload limit.
